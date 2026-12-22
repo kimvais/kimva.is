@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PoE2 stash searches</title>
+<meta name="description" content="Path of Exile 2 stash tab search strings for finding items worth selling in dump tabs, one at a time.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#efe9e1,#16120f);--panel:light-dark(#fffdf9,#221b17);--ink:light-dark(#1d1612,#efe6d8);--mute:light-dark(#62574e,#b3a596);--line:light-dark(#d8cec2,#3a302a);--rare:light-dark(#9a7400,#ffd65c);--magic:light-dark(#3d4fc4,#9aa6ff);--normal:light-dark(#5c5650,#d9d4cc);--ember:#c2361f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+header,main,footer{padding-inline:max(5vw,16px)}
+header{padding-block:clamp(28px,4vw,52px) 20px;background:var(--ember);color:#fff6ec}
+h1{font:700 clamp(32px,5vw,48px)/1.05 Cinzel,Georgia,serif;margin:0 0 10px}
+header p{margin:0;max-width:64ch}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:18px}
+.bar span{font-weight:600}
+button{font:600 16px Inter,system-ui,sans-serif;min-height:44px;padding:0 18px;border-radius:8px;border:2px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--rare);outline-offset:2px}
+main{display:flex;flex-direction:column;gap:10px;padding-block:24px 40px;max-width:900px;margin-inline:auto}
+article{background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:12px}
+article.skip{opacity:.55}
+article.done h2::after{content:" · copied";font:400 14px Inter,system-ui,sans-serif;color:var(--mute)}
+h2{margin:0}
+h2 button{all:unset;box-sizing:border-box;display:flex;gap:12px;align-items:center;width:100%;min-height:52px;padding:10px 18px;cursor:pointer;font:700 20px/1.2 Cinzel,Georgia,serif;color:var(--c)}
+h2 button:focus-visible{outline:3px solid var(--rare);outline-offset:-3px;border-radius:10px}
+h2 button::before{content:"▸";font-family:Inter,system-ui,sans-serif;transition:transform .15s}
+h2 button[aria-expanded=true]::before{transform:rotate(90deg)}
+.body{display:flex;flex-direction:column;gap:10px;padding:0 18px 18px}
+.body[hidden]{display:none}
+.body p{margin:0;color:var(--mute)}
+pre{margin:0;padding:12px;border-radius:8px;background:light-dark(#f4efe8,#120e0c);border:1px solid var(--line);overflow-x:auto;font:14px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap;word-break:break-all}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.row button{background:var(--c);border-color:var(--c);color:var(--panel)}
+label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer;color:var(--mute)}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--c)}
+small{color:var(--mute);font-size:13px}
+footer{padding-block:0 40px;max-width:900px;margin-inline:auto;color:var(--mute)}
+footer p{margin:0 0 8px;max-width:72ch}
+code{overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){h2 button::before{transition:none}}
+</style>
+</head>
+<body>
+<header>
+<h1>Stash searches</h1>
+<p>Paste each string into the stash search (Ctrl+F) of a dump tab. Take out what lights up and copy it with Ctrl+Alt+C while <code>clip_items.py</code> runs. Copying a string closes it and opens the next one.</p>
+<div class="bar"><span id="count"></span><button id="reset" type="button">Start over</button></div>
+</header>
+<main id="list"></main>
+<footer>
+<p>The armour and jewellery strings come from <code>python sale_regex.py</code> in AgentOfExile, 22 December 2026. Each needs two good mods at tier 4 or better: mods that the popular builds on poe.ninja wear (<code>docs/mod-grades.md</code>). Sort what lights up with <code>python sale_tiers.py data/mod_grades.json</code>. The other strings are unchanged from <code>python stash_regex.py</code>.</p>
+<p>The search box takes at most 250 characters. Quoted terms must all match; <code>|</code> inside one term means or. The terms "belt" and "two hand sw|dagger|bow" are not tested in the game yet.</p>
+</footer>
+<script>
+{
+const searches = [
+  {id:'boots', name:'Boots', rarity:'rare', what:'Boots with 20% movement speed or more and one more good mod: life, energy shield, local defences, resistances, rarity, or armour that applies to elemental damage.',
+   text:"\"[2-9]\\d% increased mov\" \"([6-9]\\d|[1-9]\\d\\d) to maximum l|([2-9]\\d|1[4-9]) to maximum e|(5[6-9]|[6-9]\\d|1\\d\\d)% increased (en|ar|ev)|([3-9]\\d|2[6-9])% to [fcl]|([2-9]\\d|1[2-9])% to ch|(1[3-9]|2\\d)% increased rar|([3-9]\\d|2[6-9])% of armour al\""},
+  {id:'defence', name:'Defence and resistance', rarity:'rare', what:'Armour and jewellery with life, energy shield, a local defence or spirit, and also a resistance or rarity.',
+   text:"\"([6-9]\\d|[1-9]\\d\\d) to maximum l|([2-9]\\d|1[4-9]) to maximum e|(5[6-9]|[6-9]\\d|1\\d\\d)% increased (en|ar|ev)|([4-9]\\d|3[4-9]) to sp\" \"([3-9]\\d|2[6-9])% to [fcl]|([2-9]\\d|1[2-9])% to ch|([6-9]|[1-9]\\d)% to all e|(1[3-9]|2\\d)% increased rar\""},
+  {id:'lifedef', name:'Life and defence', rarity:'rare', what:'Life or spirit, and also a local defence, energy shield, or armour that applies to elemental damage. Finds armour with no resistance, like a Masked Greathelm listed at 13 exalted.',
+   text:"\"([6-9]\\d|[1-9]\\d\\d) to maximum l|([4-9]\\d|3[4-9]) to sp\" \"(5[6-9]|[6-9]\\d|1\\d\\d)% increased (en|ar|ev)|([2-9]\\d|1[4-9]) to maximum e|([3-9]\\d|2[6-9])% of armour al\""},
+  {id:'attack', name:'Attack rings and gloves', rarity:'rare', what:'Flat physical or elemental damage to attacks, and also life, a resistance, rarity or critical hit chance. Some weapons light up too: leave them.',
+   text:"\"adds \\d+ to ([2-9]\\d|1[2-9]) ph|adds \\d+ to ([2-9]\\d|1[8-9]) [fcl]\" \"([6-9]\\d|[1-9]\\d\\d) to maximum l|([3-9]\\d|2[6-9])% to [fcl]|([2-9]\\d|1[2-9])% to ch|([6-9]|[1-9]\\d)% to all e|(1[3-9]|2\\d)% increased rar|([2-9]\\d|1[5-9])% increased cr\""},
+  {id:'amulet', name:'Amulets: spirit and skill levels', rarity:'rare', what:'Spirit, any skill level or all attributes, and also life, energy shield, a resistance or rarity.',
+   text:"\"([4-9]\\d|3[4-9]) to sp|to level of all|([2-9]\\d|1[7-9]) to all a\" \"([6-9]\\d|[1-9]\\d\\d) to maximum l|([2-9]\\d|1[4-9]) to maximum e|([3-9]\\d|2[6-9])% to [fcl]|([6-9]|[1-9]\\d)% to all e|(1[3-9]|2\\d)% increased rar\""},
+  {id:'belts', name:'Belts', rarity:'rare', what:'Rare and magic belts with 100 life or more and a resistance, strength, armour, flask recovery, thorns or 2 charm slots.',
+   text:"\"belt\" \"[1-9]\\d\\d to maximum l\" \"([3-9]\\d|2[6-9])% to [fcl]|([2-9]\\d|1[2-9])% to ch|([6-9]|[1-9]\\d)% to all e|([3-9]\\d|2[5-9]) to str|([2-9]\\d\\d|19\\d|18[7-9]) to ar|flask|thorns|has 2 ch\""},
+  {id:'weapons', name:'Weapons and bases', rarity:'rare', what:'Physical damage, attack and cast speed, any skill level, extra damage as another type, tier 1 to 3. Also the bases worth an exalted below item level 80: Obliterator Bow, Rattling Sceptre, Clasped Sceptre and Marauding Mace (5 to 10 exalted), and Dark Blade with 3 rage on hit.',
+   text:'"([6-9]\\d|5[5-9]|[1-9]\\d\\d)% increased ph|adds \\d+ to ([3-9]\\d|2[8-9]) ph|[2-9]\\d% increased att|([3-9]\\d|2[2-9])% increased cast|to level of all|([3-9]\\d|2[2-9])% of damage as|obliterator b|rattling sc|clasped sc|marauding m|3 rage on h"'},
+  {id:'popular', name:'Popular weapons', rarity:'rare', what:'Two hand swords, daggers and bows (51% of builds on poe.ninja) with tier 1 to 5 physical damage or attack speed. Rank what lights up with rate_items.py.',
+   text:'"two hand sw|dagger|bow" "([4-9]\\d|3[5-9]|[1-9]\\d\\d)% increased ph|adds \\d+ to ([2-9]\\d|1[8-9]) ph|([2-9]\\d|1[4-9])% increased att"'},
+  {id:'sceptres', name:'Sceptres', rarity:'rare', what:'Magic and rare sceptres with 45% increased spirit or more, or a tier 1 to 3 ally mod: critical hit chance, critical damage, attack or cast speed, all elemental resistances.',
+   text:'"(4[5-9]|[5-9]\\d|1\\d\\d)% increased spi|have ([3-9]\\d|2[5-9])% increased critical h|have ([3-9]\\d|2[5-9])% increased critical d|have ([8-9]|[1-9]\\d)% increased att|have (9|[1-9]\\d)% increased cas|have \\+([2-9]\\d|1[2-9])% to all"'},
+  {id:'magic', name:'Magic items', rarity:'magic', what:'Magic items with tier 1 evasion or energy shield, tier 1 armour and energy shield (for Conjurer Mantle, the Spirit body armour), tier 1 mana, or 5 life per enemy hit.',
+   text:'"y: m" "(9[2-9]|1[01]\\d)% increased e|(9[2-9]|1[01]\\d)% increased armour and en|([2-9]\\d\\d|1[1-9]\\d|10[5-9]) to maximum m|grants 5 life per"'},
+  {id:'ilvl80', name:'Item level 80 bases', rarity:'normal', what:'Normal items of item level 80 or more. Armour sells for 3 to 4 exalted, staves for 1 to 2. Leave Holy Longswords: 1 regal orb.',
+   text:'"y: n" "item level: [89]\\d"'},
+];
+const key = 'stash-searches-v2';
+let state = {skip: {}, done: {}, open: null};
+try { state = {...state, ...JSON.parse(localStorage.getItem(key))}; } catch (e) {}
+const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const list = document.getElementById('list');
+const count = document.getElementById('count');
+const save = () => { try { localStorage.setItem(key, JSON.stringify(state)); } catch (e) {} };
+// The next search to run after `id`: skipped ones are passed over. Null at the end of the list.
+const next = id => {
+  const from = searches.findIndex(s => s.id === id);
+  return searches.slice(from + 1).find(s => !state.skip[s.id])?.id ?? null;
+};
+if (state.open === null && !Object.keys(state.done).length) state.open = next(null);
+const render = () => {
+  list.innerHTML = searches.map(s => {
+    const open = state.open === s.id;
+    return `<article id="card-${s.id}" class="${state.skip[s.id] ? 'skip' : ''} ${state.done[s.id] ? 'done' : ''}" style="--c:var(--${s.rarity})">
+<h2><button type="button" data-toggle="${s.id}" aria-expanded="${open}" aria-controls="body-${s.id}">${esc(s.name)}</button></h2>
+<div class="body" id="body-${s.id}" ${open ? '' : 'hidden'}><p>${esc(s.what)}</p><pre>${esc(s.text)}</pre>
+<div class="row"><label><input type="checkbox" data-id="${s.id}" ${state.skip[s.id] ? 'checked' : ''}> Skip</label>
+<small>${s.text.length} characters</small><button type="button" data-copy="${s.id}">Copy</button></div></div></article>`;
+  }).join('');
+  const left = searches.filter(s => !state.skip[s.id] && !state.done[s.id]).length;
+  count.textContent = left ? `${left} of ${searches.length} left to run` : 'All searches copied';
+};
+list.addEventListener('click', async e => {
+  const t = e.target.closest('button[data-toggle]');
+  if (t) { state.open = state.open === t.dataset.toggle ? null : t.dataset.toggle; save(); render(); return; }
+  const b = e.target.closest('button[data-copy]');
+  if (!b) return;
+  const s = searches.find(x => x.id === b.dataset.copy);
+  try {
+    await navigator.clipboard.writeText(s.text);
+  } catch (err) {
+    getSelection().selectAllChildren(b.closest('.body').querySelector('pre'));
+    b.textContent = 'Selected: press Ctrl+C';
+    return;
+  }
+  state.done[s.id] = true;
+  state.open = next(s.id);
+  save(); render();
+  if (state.open) document.querySelector(`[data-toggle="${state.open}"]`).focus({preventScroll: true});
+  document.getElementById(`card-${state.open ?? s.id}`).scrollIntoView({block: 'nearest'});
+});
+list.addEventListener('change', e => {
+  const id = e.target.dataset.id;
+  if (!id) return;
+  state.skip[id] = e.target.checked;
+  if (e.target.checked && state.open === id) state.open = next(id);
+  save(); render();
+});
+document.getElementById('reset').addEventListener('click', () => { state = {skip: state.skip, done: {}, open: null}; state.open = next(null); save(); render(); });
+render();
+}
+</script>
+</body>
+</html>
